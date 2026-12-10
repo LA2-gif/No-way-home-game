@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NO WAY HOME</title>
+<script type="importmap">
+{
+    "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}
+}
+</script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { color-scheme: dark; --accent: #b7a18a; --muted: #b8b2aa; }
+        body {
+            min-height: 100vh; min-height: 100svh; overflow-x: hidden;
+            background: radial-gradient(ellipse at 50% 35%, #29302e 0%, #111716 42%, #050707 100%);
+            color: #f2eee8; font-family: Georgia, 'Times New Roman', serif;
+            display: flex; justify-content: center; align-items: center;
+            text-align: center; padding: 28px 16px; position: relative;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background: linear-gradient(90deg, rgba(0,0,0,.62), transparent 22%, transparent 78%, rgba(0,0,0,.62)),
+                        linear-gradient(0deg, rgba(0,0,0,.72), transparent 34%, rgba(0,0,0,.28));
+        }
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .13;
+            background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.035) 4px);
+            mix-blend-mode: soft-light;
+        }
+    body:has(.menu) {
+    padding: 0;
+}
+
+.menu {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+        linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.65)),
+       url("cemetery.png") center center / cover no-repeat;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+.game-screen {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 20px 18px 25px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+.scene-awakening,
+.scene-message,
+.scene-silence {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+.scene-awakening {
+    background-image: url("darkroom.png");
+}
+
+.scene-message {
+    background-image: url("Unknown Number.png");
+}
+
+.scene-corridor {
+    background-image: url("corridor.png");
+}
+body:has(.menu) {
+    padding: 0;
+}
+
+.menu {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+        linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.65)),
+       url("cemetery.png") center center / cover no-repeat;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+        h1 {
+            color: #e8dfd2; font-size: clamp(2.5rem, 8vw, 5.2rem); line-height: 1.05;
+            letter-spacing: clamp(5px, 1.4vw, 13px); font-weight: normal;
+            text-shadow: 0 0 28px rgba(210,190,160,.22); margin-bottom: 20px;
+        }
+        .menu h1 { font-size: clamp(2.4rem, 9vw, 5.8rem); }
+        .subtitle {
+            color: #b7a18a; letter-spacing: clamp(2px, .7vw, 5px); text-transform: uppercase;
+            font: 11px/1.8 Arial, sans-serif; margin: 0 0 34px;
+        }
+        .description { color: #d0cbc3; line-height: 1.9; margin: 0 auto 38px; max-width: 520px; }
+      .game-screen h1 {
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    letter-spacing: clamp(3px, .9vw, 8px);
+    margin: 0 auto 20px;
+    padding: 15px;
+    text-shadow: 0 2px 12px rgba(0,0,0,.9);
+}
+        .game-screen p { color: #d7d2ca; font-size: clamp(1rem, 2.4vw, 1.15rem); line-height: 1.9; margin: 0 auto 15px; max-width: 650px; }
+        .game-screen .subtitle { color: #c3a98d; font-size: 11px; letter-spacing: 4px; margin: 12px auto 20px; }
+     .story {
+    animation: riseIn .65s ease both;
+    position: relative;
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 20px 28px;
+    background: rgba(15, 15, 20, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 18px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+        button {
+            display: block; width: min(100%, 290px); margin: 13px auto 0; padding: 15px 18px;
+            background: rgba(12,16,15,.55); border: 1px solid rgba(190,171,145,.58);
+            color: #eee8df; font: 12px Arial, sans-serif; letter-spacing: 2.5px;
+            cursor: pointer; transition: background .25s, border-color .25s, transform .25s, box-shadow .25s;
+        }
+        button:hover, button:focus-visible { background: rgba(130,105,78,.25); border-color: #d0b99a; box-shadow: 0 0 22px rgba(190,171,145,.14); transform: translateY(-2px); outline: none; }
+        button:active { transform: translateY(0); }
+        footer { margin-top: 58px; color: #827d74; font: 10px Arial, sans-serif; letter-spacing: 2px; }
+        .stats-panel {
+            position: fixed; top: 14px; right: 14px; z-index: 10; width: 184px; padding: 13px 14px;
+            background: rgba(5,8,8,.88); border: 1px solid rgba(185,166,143,.38); border-radius: 3px;
+            text-align: left; font: 11px Arial, sans-serif; box-shadow: 0 8px 30px rgba(0,0,0,.35); backdrop-filter: blur(8px);
+        }
+        .stat { margin-bottom: 10px; } .stat:last-child { margin-bottom: 0; }
+        .stat-label { display: flex; justify-content: space-between; margin-bottom: 5px; color: #ded8ce; font-size: 9px; letter-spacing: 1.5px; }
+        .stat-track { height: 5px; background: #303633; overflow: hidden; }
+        .stat-fill { height: 100%; transition: width .4s ease; }
+        .health-fill { background: #8cae8c; } .stress-fill { background: #bd8c68; } .fatigue-fill { background: #9c9baf; }
+        .sound-toggle {
+            position: fixed; z-index: 12; left: 14px; bottom: 14px; width: auto; min-width: 112px;
+            margin: 0; padding: 10px 12px; font-size: 9px; letter-spacing: 1.5px;
+            background: rgba(5,8,8,.82); border-color: rgba(185,166,143,.38);
+        }
+        .clock { display: inline-block; margin: 4px auto 22px; padding: 10px 20px; border: 1px solid rgba(202,184,158,.42); background: rgba(0,0,0,.35); color: #e3d6c3; font: 24px 'Courier New', monospace; letter-spacing: 4px; box-shadow: inset 0 0 18px rgba(0,0,0,.6), 0 0 18px rgba(180,150,115,.08); }
+        .system-message { color: #c6a58b !important; font: 11px Arial, sans-serif !important; letter-spacing: 3px; }
+        .warning-text { color: #c58f79 !important; letter-spacing: 2px; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes flicker { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: .72; } }
+        @media (max-width: 600px) {
+            body { padding: 150px 12px 70px; align-items: flex-start; }
+            .menu {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+flex-direction: column;
+justify-content: flex-end;
+    padding: 20px 18px 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+            .stats-panel { top: 8px; right: 8px; width: 155px; padding: 9px; }
+            .stat-label { font-size: 8px; }
+            .sound-toggle { left: 8px; bottom: 8px; }
+        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+        #game-3d {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    background: #111;
+}
+    </style>
+</head>
+
+<body>
+    <div id="game-3d"></div>
+    <main class="menu">
+        <h1>NO WAY HOME</h1>
+        <p class="subtitle">EVERY CHOICE HAS A CONSEQUENCE</p>
+        <p class="description">Find your way home.</p>
+        <button onclick="startGame()">NEW GAME</button>
+        <button onclick="continueGame()">CONTINUE</button>
+        <button onclick="showCredits()">CREDITS</button>
+        <footer>AN INTERACTIVE STORY BY C&A</footer>
+    </main>
+
+    <script>
+        let soundEnabled = false;
+        let audioContext = null;
+        let ambientNodes = [];
+        function saveProgress(chapter) {
+    localStorage.setItem("spheresProgress", chapter);
+}
+
+        let playerStats = {
+            health: 100,
+            stress: 0,
+            fatigue: 0
+        };
+
+        function saveStats() {
+            localStorage.setItem("spheresStats", JSON.stringify(playerStats));
+        }
+
+        function loadStats() {
+            const savedStats = localStorage.getItem("spheresStats");
+
+            if (savedStats) {
+                try {
+                    const parsedStats = JSON.parse(savedStats);
+
+                    playerStats = {
+                        health: Number.isFinite(parsedStats.health) ? parsedStats.health : 100,
+                        stress: Number.isFinite(parsedStats.stress) ? parsedStats.stress : 0,
+                        fatigue: Number.isFinite(parsedStats.fatigue) ? parsedStats.fatigue : 0
+                    };
+                } catch (error) {
+                    playerStats = { health: 100, stress: 0, fatigue: 0 };
+                }
+            }
+        }
+
+        function changeStats(healthChange = 0, stressChange = 0, fatigueChange = 0) {
+            playerStats.health = Math.max(0, Math.min(100, playerStats.health + healthChange));
+            playerStats.stress = Math.max(0, Math.min(100, playerStats.stress + stressChange));
+            playerStats.fatigue = Math.max(0, Math.min(100, playerStats.fatigue + fatigueChange));
+
+            saveStats();
+            renderStats();
+        }
+
+        function renderStats() {
+            const oldPanel = document.getElementById("stats-panel");
+
+            if (oldPanel) {
+                oldPanel.remove();
+            }
+
+            const panel = document.createElement("div");
+            panel.id = "stats-panel";
+            panel.className = "stats-panel";
+
+            panel.innerHTML = `
+                <div class="stat">
+                    <div class="stat-label">
+                        <span>HEALTH</span>
+                        <span>${playerStats.health}/100</span>
+                    </div>
+                    <div class="stat-track">
+                        <div class="stat-fill health-fill" style="width: ${playerStats.health}%"></div>
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-label">
+                        <span>STRESS</span>
+                        <span>${playerStats.stress}/100</span>
+                    </div>
+                    <div class="stat-track">
+                        <div class="stat-fill stress-fill" style="width: ${playerStats.stress}%"></div>
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-label">
+                        <span>FATIGUE</span>
+                        <span>${playerStats.fatigue}/100</span>
+                    </div>
+                    <div class="stat-track">
+                        <div class="stat-fill fatigue-fill" style="width: ${playerStats.fatigue}%"></div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(panel);
+
+            if (!document.getElementById("sound-toggle")) {
+                const soundButton = document.createElement("button");
+                soundButton.id = "sound-toggle";
+                soundButton.className = "sound-toggle";
+                soundButton.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+                soundButton.onclick = toggleSound;
+                document.body.appendChild(soundButton);
+            }
+        }
+
+        
+
+const ambientAudio = new Audio("The Stalkers Return.mp3");
+ambientAudio.loop = true;
+ambientAudio.volume = 0.35;
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+
+    const button = document.getElementById("sound-toggle");
+
+    if (soundEnabled) {
+        ambientAudio.play().catch(error => {
+            console.log("Audio unavailable:", error);
+            soundEnabled = false;
+        });
+    } else {
+        ambientAudio.pause();
+        ambientAudio.currentTime = 0;
+    }
+
+    if (button) {
+        button.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+    }
+}
+function playUISound(type) {
+    if (!soundEnabled) return;
+
+    try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        audioContext = audioContext || new AudioContextClass();
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = type === "hover" ? 650 : 420;
+
+        gain.gain.setValueAtTime(0.025, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audioContext.currentTime + 0.09
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.09);
+    } catch (error) {
+        console.log("Sound unavailable");
+    }
+}
+function startGame(isNewGame = true) {
+    
+
+    if (isNewGame) {
+        playerStats = { health: 100, stress: 0, fatigue: 0 };
+        saveStats();
+    }
+
+    const game3D = document.getElementById("game-3d");
+    game3D.style.display = "block";
+
+    localStorage.setItem("spheresProgress", "intro");
+
+    document.body.innerHTML = `
+        <main class="game-screen">
+            <h1>NO WAY HOME</h1>
+            <p class="subtitle">Chapter 1</p>
+            <p>Your story begins now...</p>
+            <button onclick="showChapter1()">CONTINUE</button>
+        </main>
+    `;
+
+    renderStats();
+}
+
+        function showChapter1() {
+            localStorage.setItem("spheresProgress", "chapter1");
+
+            document.body.innerHTML = `
+                <main class="game-screen scene-awakening">
+                    <h1>THE AWAKENING</h1>
+                    <div class="story">
+                        <p>You slowly open your eyes.</p>
+                        <p>You are lying on the floor of an unfamiliar room. The air is cold. Everything is silent.</p>
+                        <p>A wall clock hangs above the door.</p>
+                        <div class="clock">12:00 AM</div>
+                        <p>A calendar beside it shows yesterday's date.</p>
+                        <p>Your phone vibrates on the floor beside you.</p>
+                        <p>You reach for it. The screen lights up with a message from an unknown number.</p>
+                        <button onclick="showFirstChoice()">READ THE MESSAGE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function showFirstChoice() {
+        document.body.innerHTML = `
+                <main class="game-screen scene-message">
+                    <h1>AN UNKNOWN MESSAGE</h1>
+                    <div class="story">
+                        <p>Your phone vibrates again.</p>
+                        <p>A message appears on your screen.</p>
+                        <p class="subtitle">UNKNOWN NUMBER</p>
+                        <p>"Don't trust what you see."</p>
+                        <p>What will you do?</p>
+                        <button onclick="replyToMessage()">REPLY</button>
+                        <button onclick="ignoreMessage()">IGNORE THE MESSAGE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function replyToMessage() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>NO RESPONSE</h1>
+                    <div class="story">
+                        <p>You type a reply.</p>
+                        <p>"Who are you?"</p>
+                        <p>The message remains unsent.</p>
+                        <p>Before you can try again, your phone suddenly turns off.</p>
+                        <p>Something is terribly wrong.</p>
+                        <button onclick="showNextScene()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function ignoreMessage() {
+            document.body.innerHTML = `
+                <main class="game-screen scene-silence">
+                    <h1>SILENCE</h1>
+                    <div class="story">
+                        <p>You decide to ignore the message.</p>
+                        <p>You keep the phone in your hand and take a deep breath.</p>
+                        <p>Suddenly, the lights begin to flicker.</p>
+                        <p>Your phone lights up again.</p>
+                        <p>A new message appears:</p>
+                        <p class="subtitle">"I KNOW YOU'RE THERE."</p>
+                        <button onclick="showNextScene()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function showNextScene() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>THE CLOCK</h1>
+                    <div class="story">
+                        <p>You look up at the wall clock.</p>
+                        <p>The hands are moving.</p>
+                        <div class="clock">11:59 PM</div>
+                        <p>The clock has gone backwards. It now shows the minute before midnight.</p>
+                        <p>Your phone lights up again. You try to call for help.</p>
+                        <p class="system-message">NO SERVICE</p>
+                        <p>A strange noise comes from the next room.</p>
+                        <p>You slowly turn towards the door.</p>
+                        <p>What will you do?</p>
+                        <button onclick="openDoor()">OPEN THE DOOR</button>
+                        <button onclick="stayInside()">STAY INSIDE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function openDoor() {
+            document.body.innerHTML = `
+                <main class="game-screen scene-corridor">
+                    <h1>THE CORRIDOR</h1>
+                    <div class="story">
+                        <p>You slowly open the door.</p>
+                        <p>A long corridor stretches out before you.</p>
+                        <p>Red lights are flashing repeatedly along the corridor.</p>
+                        <p>What will you do?</p>
+                        <button onclick="leaveRoom()">LEAVE THE ROOM</button>
+                        <button onclick="stayInRoom()">STAY INSIDE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function leaveRoom() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>THE FOREST</h1>
+                    <div class="story">
+                        <p>You step outside.</p>
+                        <p>A dark forest stretches out before you. The trees are surrounded by deep green vegetation.</p>
+                        <p>You begin walking.</p>
+                        <p>Suddenly, you hear branches cracking somewhere nearby.</p>
+                        <p>You keep walking. The sounds grow closer.</p>
+                        <p>What will you do?</p>
+                        <button onclick="goBack()">GO BACK</button>
+                        <button onclick="keepGoing()">KEEP GOING</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function goBack() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>BACK TO THE ROOM</h1>
+                    <div class="story">
+                        <p>You suddenly find yourself back in the room.</p>
+                        <p>Everything seems familiar.</p>
+                        <p>But something is different.</p>
+                        <p>The door is now open.</p>
+                        <p>You are certain it was closed before.</p>
+                        <button onclick="showChapter1()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function keepGoing() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>UNKNOWN CREATURE</h1>
+                    <div class="story">
+                        <p>You keep walking through the forest.</p>
+                        <p>The sounds are getting closer.</p>
+                        <p>Suddenly, you hear strange growling noises.</p>
+                        <p>Something is nearby.</p>
+                        <p>What will you do?</p>
+                        <button onclick="runAway()">RUN</button>
+                        <button onclick="hide()">HIDE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function runAway() {
+            changeStats(-10, 0, 25);
+
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>RUN FOR YOUR LIFE</h1>
+                    <div class="story">
+                        <p>You start running through the forest.</p>
+                        <p>Your footsteps become louder.</p>
+                        <p>The growling gets closer.</p>
+                        <p>You are running out of energy.</p>
+                        <p>You feel weaker.</p>
+                        <button onclick="showRunOutcome()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function hide() {
+            changeStats(0, 20, 0);
+
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>HIDE</h1>
+                    <div class="story">
+                        <p>You quickly find a place to hide.</p>
+                        <p>You stay completely still.</p>
+                        <p>The growling gets closer.</p>
+                        <p>You try to remain silent.</p>
+                        <p>Your stress is rising.</p>
+                        <button onclick="showHideOutcome()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function showRunOutcome() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>EXHAUSTED</h1>
+                    <div class="story">
+                        <p>You finally stop running.</p>
+                        <p>Your breathing becomes heavy.</p>
+                        <p>Your body feels exhausted.</p>
+                        <p>You have lost some of your strength.</p>
+                        <button onclick="afterRun()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function showHideOutcome() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>THEY ARE HERE</h1>
+                    <div class="story">
+                        <p>You hide behind a large tree.</p>
+                        <p>Suddenly, you hear footsteps in the distance.</p>
+                        <p>The footsteps grow louder.</p>
+                        <p>You slowly look towards the area where you were standing.</p>
+                        <p>A group of zombies emerges from the darkness.</p>
+                        <p>About ten of them walk past your hiding spot.</p>
+                        <p>You remain completely still.</p>
+                        <p>Eventually, they move away. But one of them suddenly stops.</p>
+                        <p>It seems to be looking around.</p>
+                        <button onclick="afterHide()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function afterRun() {
+            showForestRoad();
+        }
+
+        function afterHide() {
+            showForestRoad();
+        }
+
+        function showForestRoad() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>THE ABANDONED CAR</h1>
+                    <div class="story">
+                        <p>You finally reach a narrow road beyond the trees.</p>
+                        <p>An abandoned car stands on the side of the road.</p>
+                        <p>A phone inside the car suddenly lights up.</p>
+                        <p class="subtitle">EMERGENCY ALERT</p>
+                        <p>UNKNOWN INFECTION DETECTED.</p>
+                        <p>You realize that something terrible is happening beyond this forest.</p>
+                        <button onclick="approachCar()">APPROACH THE CAR</button>
+                        <button onclick="followRoad()">FOLLOW THE ROAD</button>
+                    </div>
+                </main>
+            `;
+
+            renderStats();
+        }
+
+        function approachCar() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>THE WARNING</h1>
+                    <div class="story">
+                        <p>You approach the abandoned car carefully.</p>
+                        <p>The emergency alert is still displayed on the phone inside.</p>
+                        <p class="system-message">UNKNOWN INFECTION DETECTED</p>
+                        <p>You try the car door. It is locked.</p>
+                        <p>There is nothing here that can help you. You step away and continue down the road.</p>
+                        <button onclick="continueFromRoad()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+            changeStats(0, 5, 3);
+            renderStats();
+        }
+
+        function followRoad() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>THE EMPTY ROAD</h1>
+                    <div class="story">
+                        <p>You decide not to approach the car.</p>
+                        <p>You keep walking, staying close to the edge of the road.</p>
+                        <p>A distant engine breaks the silence.</p>
+                        <p>The abandoned car suddenly starts moving. As it passes, you catch a glimpse through the window.</p>
+                        <p>A hunched figure is leaning over someone in the front seat. Its movements leave you with no doubt about what is happening.</p>
+                        <p>You quickly look away. Staying back may have saved your life.</p>
+                        <button onclick="continueFromRoad()">KEEP WALKING</button>
+                    </div>
+                </main>
+            `;
+            changeStats(0, 15, 5);
+            renderStats();
+        }
+
+        function continueFromRoad() {
+            changeStats(-8, 5, 18);
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>TWO DAYS LATER</h1>
+                    <div class="story">
+                        <p>You've been walking for what feels like forever.</p>
+                        <p>You have found very little to eat or drink. Your throat is dry, your stomach aches with hunger, and your legs are beginning to give up.</p>
+                        <p>You have no idea where you are or how much farther you can go.</p>
+                        <p>But stopping isn't an option. You keep walking.</p>
+                        <button onclick="discoverGasStation()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+            renderStats();
+        }
+
+        function discoverGasStation() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>THE GAS STATION</h1>
+                    <div class="story">
+                        <p>Through the haze, you spot a small gas station beside the road.</p>
+                        <p>The place looks abandoned. One of the windows is cracked, and the sign above the entrance flickers weakly.</p>
+                        <p>For the first time in two days, you may have found somewhere to get supplies.</p>
+                        <p>What will you do?</p>
+                        <button onclick="searchStation()">SEARCH THE STATION</button>
+                        <button onclick="leaveStation()">LEAVE THE STATION</button>
+                    </div>
+                </main>
+            `;
+            changeStats(0, 4, 2);
+            renderStats();
+        }
+
+        function searchStation() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>INSIDE THE STATION</h1>
+                    <div class="story" id="story">
+                        <p>You step inside. The shelves have mostly been emptied, but a few sealed bottles of water and packaged snacks remain.</p>
+                        <p>Behind the counter, a small radio crackles with static. Beside it lies an old newspaper.</p>
+                        <p class="warning-text">MYSTERIOUS INFECTION SPREADS ACROSS THE COUNTRY</p>
+                        <p>You turn up the radio.</p>
+                        <p class="system-message">EMERGENCY BROADCAST</p>
+                        <p>"This is an emergency broadcast. Do not approach infected individuals. Seek shelter immediately. Further instructions will follow."</p>
+                        <p>You are not alone in this nightmare. It is happening everywhere.</p>
+                        <button onclick="stationEnd()">CONTINUE</button>
+                    </div>
+                </main>
+            `;
+            changeStats(8, 3, -8);
+            renderStats();
+        }
+
+       
+function leaveStation() {
+    document.body.innerHTML = `
+        <main class="game-screen">
+            <h1>THE SAME ROAD</h1>
+            <div class="story">
+                <p>You leave the station behind.</p>
+                <p>The road is empty. No cars. No people. Just silence.</p>
+                <p>You keep walking, hoping to find another place, another sign of life.</p>
+                <p>But something feels wrong.</p>
+                <p>The road looks familiar.</p>
+                <p>Too familiar.</p>
+                <p>You recognize a damaged road sign.</p>
+                <p>You saw it earlier.</p>
+                <p>You turn your head.</p>
+                <p>In the distance, there's a building.</p>
+                <p>The gas station.</p>
+                <p>The same gas station you just left.</p>
+                <p>You stop walking.</p>
+                <p class="subtitle">You haven't moved forward at all.</p>
+                <button onclick="stationLoopEnd()">CONTINUE</button>
+            </div>
+        </main>
+    `;
+
+    changeStats(0, 8, 6);
+    renderStats();
+}
+
+function stationLoopEnd() {
+    document.body.innerHTML = `
+        <main class="game-screen">
+            <h1>IMPOSSIBLE</h1>
+           <div class="story" id="story">
+                <p>You slowly approach the station.</p>
+                <p>Everything looks exactly as you left it.</p>
+                <p>The same broken windows.</p>
+                <p>The same abandoned cars.</p>
+                <p>You look back at the road.</p>
+                <p>There is no way you could have walked in a circle.</p>
+                <p>You take a deep breath.</p>
+                <p>Something is seriously wrong.</p>
+                <p class="subtitle">You need to figure out what's happening.</p>
+                <button onclick="stationEnd()">ENTER THE STATION</button>
+            </div>
+        </main>
+    `;
+
+    renderStats();
+}
+
+function eatNow() {
+    playerStats.health = Math.min(100, playerStats.health + 5);
+    playerStats.fatigue = Math.max(0, playerStats.fatigue - 5);
+
+    document.body.innerHTML = `
+        <main class="game-screen">
+            <h1>FINALLY, SOMETHING TO EAT</h1>
+            <div class="story">
+                <p>You open one of the cans and start eating.</p>
+                <p>The food isn't particularly good, but you don't care.</p>
+                <p>You drink some water.</p>
+                <p>For the first time in hours, you feel a little less weak.</p>
+                <p>You look around the station.</p>
+                <p>There's nowhere else to go tonight.</p>
+                <p class="subtitle">You need some rest.</p>
+                <button onclick="sleepAtStation()">GET SOME REST</button>
+            </div>
+        </main>
+    `;
+
+    renderStats();
+}
+
+function sleepAtStation() {
+    playerStats.fatigue = Math.max(0, playerStats.fatigue - 10);
+    saveProgress("chapter2");
+
+    document.querySelector(".game-screen")?.remove();
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <main class="game-screen">
+            <h1>TOO TIRED TO THINK</h1>
+            <div class="story" id="story">
+                <p>You find a quiet corner behind the counter.</p>
+                <p>You use your bag as a pillow.</p>
+                <p>The station is cold, but you don't have the energy to look for somewhere better.</p>
+                <p>You close your eyes.</p>
+                <p>For a moment, you try to remember how you ended up here.</p>
+                <p>But your thoughts become blurry.</p>
+                <p>Your eyes slowly close.</p>
+                <p class="subtitle">You fall asleep.</p>
+                <button onclick="wakeUpChapter2()">CONTINUE</button>
+            </div>
+        </main>
+    `);
+
+    renderStats();
+}
+
+function wakeUpChapter2() {
+    saveProgress("chapter2");
+
+    document.querySelector(".game-screen")?.remove();
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <main class="game-screen">
+            <h1>CHAPTER 2 — THE AWAKENING</h1>
+            <div class="story" id="story">
+                <p>You slowly open your eyes.</p>
+                <p>For a moment, you don't remember where you are.</p>
+                <p>Then everything comes back.</p>
+                <p>The station. The road. The supplies.</p>
+                <p>You sit up and look around.</p>
+                <p>Something feels different.</p>
+                <p>The silence is strange. Almost unnatural.</p>
+                <p>You check the time.</p>
+                <p class="subtitle">Your clock hasn't moved.</p>
+                <button onclick="chapter2Continue()">GET UP</button>
+            </div>
+        </main>
+    `);
+
+    renderStats();
+}
+function chapter2Continue() {
+    saveProgress("chapter2");
+
+    document.querySelector(".game-screen")?.remove();
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <main class="game-screen">
+            <h1>SOMETHING IS WRONG</h1>
+            <div class="story" id="story">
+                <p>You slowly get up.</p>
+                <p>The station looks exactly as you remember it.</p>
+                <p>But something catches your attention.</p>
+                <p>The can you opened is still on the counter.</p>
+                <p>Except...</p>
+                <p>It's completely full.</p>
+                <p>You stare at it, confused.</p>
+                <p>You clearly remember eating it.</p>
+                <p>You look around.</p>
+                <p>Nothing else seems to have changed.</p>
+                <p class="subtitle">What is happening here?</p>
+                <button onclick="chapter2Next()">CONTINUE</button>
+            </div>
+        </main>
+    `);
+
+    renderStats();
+}
+
+function chapter2Next() {
+    saveProgress("chapter2");
+
+    document.querySelector(".game-screen")?.remove();
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <main class="game-screen">
+            <h1>THE RADIO</h1>
+            <div class="story" id="story">
+                <p>CRRRR... CRRRR...</p>
+                <p>A sudden noise comes from behind the counter.</p>
+                <p>You turn around.</p>
+                <p>The radio.</p>
+                <p>It was silent before you fell asleep.</p>
+                <p>You approach it cautiously.</p>
+                <p>A voice breaks through the static.</p>
+                <p class="subtitle">"Is anyone there?"</p>
+
+                <button onclick="answerRadio()">ANSWER</button>
+                <button onclick="ignoreRadio()">IGNORE IT</button>
+            </div>
+        </main>
+    `);
+
+    renderStats();
+}
+function answerRadio() {
+    saveProgress("chapter2");
+
+    document.querySelector(".game-screen")?.remove();
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <main class="game-screen">
+            <h1>ANOTHER SURVIVOR</h1>
+            <div class="story" id="story">
+                <p>You pick up the radio.</p>
+                <p>"Hello? Can you hear me?"</p>
+                <p>A few seconds of static follow.</p>
+                <p>"Thank God... I thought I was the only one left."</p>
+                <p>You ask where the voice is coming from.</p>
+                <p>"I'm not far. I can see the station."</p>
+                <p class="subtitle">"Please... let me in."</p>
+                <button onclick="meetStranger('radio')">LET THEM IN</button>
+                <button onclick="meetStranger('cautious')">STAY CAUTIOUS</button>
+            </div>
+        </main>
+    `);
+
+    renderStats();
+}
+
+
+function ignoreRadio() {
+    saveProgress("chapter2");
+
+    document.querySelector(".game-screen")?.remove();
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <main class="game-screen">
+            <h1>THE KNOCKING</h1>
+            <div class="story" id="story">
+                <p>You decide not to answer.</p>
+                <p>The radio continues to crackle.</p>
+                <p>You turn away and try to ignore it.</p>
+                <p>Then...</p>
+                <p class="subtitle">KNOCK. KNOCK. KNOCK.</p>
+                <p>Someone is standing outside the station.</p>
+                <p>A voice comes from the other side of the door.</p>
+                <p>"Hello? Is anyone in there?"</p>
+                <button onclick="meetStranger('silent')">APPROACH THE DOOR</button>
+            </div>
+        </main>
+    `);
+
+    renderStats();
+}
+
+
+function meetStranger(choice) {
+    saveProgress("chapter2");
+
+    document.querySelector(".game-screen")?.remove();
+
+    let introduction = "";
+
+    if (choice === "radio") {
+        introduction = `
+            <p>You slowly open the door.</p>
+            <p>A person stands outside, looking exhausted.</p>
+            <p>"I thought I'd never find anyone..."</p>
+        `;
+    } else if (choice === "cautious") {
+        introduction = `
+            <p>You approach the entrance without opening it immediately.</p>
+            <p>"Please, I'm not infected. I just need somewhere safe."</p>
+            <p>After a moment, you decide to let the stranger inside.</p>
+        `;
+    } else {
+        introduction = `
+            <p>You approach the entrance carefully.</p>
+            <p>Through the glass, you see a person standing outside.</p>
+            <p>"Please... I need help."</p>
+            <p>You finally open the door.</p>
+        `;
+    }
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <main class="game-screen">
+            <h1>THE STRANGER</h1>
+            <div class="story" id="story">
+                ${introduction}
+
+                <p>The stranger steps inside.</p>
+                <p>For the first time in a long while, you are no longer alone.</p>
+                <p>But something about this person feels unusual.</p>
+                <p class="subtitle">You notice that they are sweating... a lot.</p>
+
+                <button onclick="strangerConversation()">TALK TO THEM</button>
+            </div>
+        </main>
+    `);
+
+    renderStats();
+}
+function strangerConversation() {
+    saveProgress("chapter2");
+
+    document.querySelector(".game-screen")?.remove();
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <main class="game-screen">
+            <h1>SMALL TALK</h1>
+            <div class="story" id="story">
+                <p>You offer the stranger a seat.</p>
+                <p>"What's your name?" you ask.</p>
+                <p>"Does it matter anymore?" they reply.</p>
+                <p>You try to smile.</p>
+                <p>"How long have you been out there?"</p>
+                <p>"A few days... maybe longer. I lost track."</p>
+                <p>The stranger wipes their forehead.</p>
+                <p class="subtitle">Their hands are trembling.</p>
+                <p>"I'm sorry... I don't feel very well."</p>
+
+                <button onclick="checkStranger()">ASK IF THEY NEED HELP</button>
+                <button onclick="giveThemSpace()">GIVE THEM SOME SPACE</button>
+            </div>
+        </main>
+    `);
+
+    renderStats();
+}
+
+
+function checkStranger() {
+    document.getElementById("story").innerHTML = `
+        <p>You move a little closer.</p>
+        <p>"Are you sure you're okay?"</p>
+        <p>"I told you. I'm fine."</p>
+        <p>They suddenly look away.</p>
+        <p>One of their eyes is becoming unusually red.</p>
+        <p class="subtitle">Something is very wrong.</p>
+
+        <button onclick="infectionBegins()">STEP BACK</button>
+    `;
+}
+
+
+function giveThemSpace() {
+    document.getElementById("story").innerHTML = `
+        <p>You decide not to overwhelm them with questions.</p>
+        <p>The stranger sits quietly.</p>
+        <p>Then you hear a strange noise.</p>
+        <p>They are breathing irregularly.</p>
+        <p>You look at them again.</p>
+        <p class="subtitle">One of their eyes is becoming unusually red.</p>
+
+        <button onclick="infectionBegins()">APPROACH CAREFULLY</button>
+    `;
+}
+function infectionBegins() {
+    saveProgress("chapter2");
+
+    document.getElementById("story").innerHTML = `
+        <p>You take a step back.</p>
+        <p>The stranger suddenly stops moving.</p>
+        <p>Their breathing becomes strangely quiet.</p>
+        <p>Then, their head slowly turns towards you.</p>
+
+        <p class="subtitle">Their eyes are now completely red.</p>
+
+        <p>"They said it was safe..." they whisper.</p>
+        <p>"I signed the papers..."</p>
+
+        <p>The radio suddenly bursts into static.</p>
+        <p>The stranger lets out a distorted, unnatural scream.</p>
+        <p>They suddenly rush towards you!</p>
+
+        <p class="subtitle">YOU HAVE TO REACT!</p>
+
+        <button onclick="stationFirstChoice('counter')">
+            RUN BEHIND THE COUNTER
+        </button>
+
+        <button onclick="stationFirstChoice('exit')">
+            RUN TOWARDS THE EXIT
+        </button>
+
+        <button onclick="stationFirstChoice('shelves')">
+            HIDE BETWEEN THE SHELVES
+        </button>
+    `;
+
+    renderStats();
+}
+function stationFirstChoice(choice) {
+    const story = document.getElementById("story");
+
+    if (choice === "counter") {
+        changeStats("stress", 10);
+        story.innerHTML = `
+            <p>You rush behind the counter.</p>
+            <p>The zombie crashes into the shelves nearby.</p>
+            <p>You hear it searching for you.</p>
+            <p class="subtitle">You have a few seconds to move.</p>
+            <button onclick="stationNextMove('backroom')">RUN TO THE BACK ROOM</button>
+            <button onclick="stationNextMove('distraction')">CREATE A DISTRACTION</button>
+        `;
+    } else if (choice === "exit") {
+        changeStats("fatigue", 10);
+        story.innerHTML = `
+            <p>You sprint towards the exit.</p>
+            <p>But the door won't open!</p>
+            <p>The zombie is getting closer.</p>
+            <p class="subtitle">You need another way out.</p>
+            <button onclick="stationNextMove('backroom')">RUN TO THE BACK ROOM</button>
+            <button onclick="stationNextMove('distraction')">CREATE A DISTRACTION</button>
+        `;
+    } else {
+        changeStats("stress", 15);
+        story.innerHTML = `
+            <p>You slip between two shelves.</p>
+            <p>The zombie rushes past you.</p>
+            <p>For a moment, everything goes quiet.</p>
+            <p class="subtitle">You spot a door behind the counter.</p>
+            <button onclick="stationNextMove('backroom')">HEAD FOR THE BACK ROOM</button>
+            <button onclick="stationNextMove('distraction')">CREATE A DISTRACTION</button>
+        `;
+    }
+
+    renderStats();
+}
+   function stationNextMove(choice) {
+    const story = document.getElementById("story");
+
+    if (choice === "backroom") {
+        changeStats("fatigue", 5);
+
+        story.innerHTML = `
+            <p>You rush towards the back room.</p>
+            <p>The door is slightly open.</p>
+            <p>You squeeze through and close it behind you.</p>
+            <p>Something slams against the other side.</p>
+            <p class="subtitle">You need to find another exit.</p>
+            <button onclick="stationBackroom()">SEARCH THE ROOM</button>
+        `;
+    } else {
+        changeStats("stress", 10);
+
+        story.innerHTML = `
+            <p>You grab a small object from the counter and throw it across the store.</p>
+            <p>It crashes to the floor.</p>
+            <p>The zombie turns towards the noise.</p>
+            <p class="subtitle">You have a brief opportunity to escape.</p>
+            <button onclick="stationBackroom()">RUN TO THE BACK ROOM</button>
+        `;
+    }
+
+    renderStats();
+}     
+
+function stationBackroom() {
+    saveProgress("chapter2");
+
+    document.getElementById("story").innerHTML = `
+        <p>You enter the back room and shut the door.</p>
+        <p>The room is dark and cluttered.</p>
+        <p>You notice three things:</p>
+
+        <p class="subtitle">A small window. A storage cabinet. A security monitor.</p>
+
+        <button onclick="backroomChoice('window')">CHECK THE WINDOW</button>
+        <button onclick="backroomChoice('cabinet')">SEARCH THE CABINET</button>
+        <button onclick="backroomChoice('monitor')">CHECK THE MONITOR</button>
+    `;
+
+    renderStats();
+}
+
+function backroomChoice(choice) {
+    const story = document.getElementById("story");
+
+    if (choice === "window") {
+        story.innerHTML = `
+            <p>You approach the small window.</p>
+            <p>It's too narrow to get through.</p>
+            <p>But you notice a metal key on the windowsill.</p>
+            <p class="subtitle">You pick up the key.</p>
+            <button onclick="backroomFinish('key')">TAKE THE KEY</button>
+        `;
+    } else if (choice === "cabinet") {
+        story.innerHTML = `
+            <p>You open the storage cabinet.</p>
+            <p>Inside, you find a flashlight and a key.</p>
+            <p class="subtitle">These might come in handy.</p>
+            <button onclick="backroomFinish('supplies')">TAKE THE ITEMS</button>
+        `;
+    } else {
+        story.innerHTML = `
+            <p>You switch on the security monitor.</p>
+            <p>The screen flickers.</p>
+            <p>You see the zombie wandering through the store.</p>
+            <p>Behind it, you notice a second exit.</p>
+            <p class="subtitle">There might be a way out.</p>
+            <button onclick="backroomFinish('exit')">REMEMBER THE EXIT</button>
+        `;
+    }
+
+    renderStats();
+}
+function backroomFinish(discovery) {
+    const story = document.getElementById("story");
+
+    if (discovery === "key") {
+        story.innerHTML = `
+            <p>You take the key from the windowsill.</p>
+            <p>There must be a door somewhere that it can unlock.</p>
+            <p>You hear a loud noise coming from the store.</p>
+            <p class="subtitle">You don't have much time.</p>
+            <button onclick="stationFinalEscape('key')">KEEP MOVING</button>
+        `;
+    } else if (discovery === "supplies") {
+        story.innerHTML = `
+            <p>You take the flashlight and the key.</p>
+            <p>At least you won't be completely helpless.</p>
+            <p>Suddenly, the door behind you shakes.</p>
+            <p class="subtitle">Something is trying to get in.</p>
+            <button onclick="stationFinalEscape('supplies')">KEEP MOVING</button>
+        `;
+    } else {
+        story.innerHTML = `
+            <p>You memorize the location of the second exit.</p>
+            <p>The monitor suddenly goes black.</p>
+            <p>You hear movement outside the room.</p>
+            <p class="subtitle">It's time to leave.</p>
+            <button onclick="stationFinalEscape('exit')">HEAD FOR THE EXIT</button>
+        `;
+    }
+
+    renderStats();
+}
+function stationFinalEscape(discovery) {
+    const story = document.getElementById("story");
+
+    if (discovery === "key" || discovery === "supplies") {
+        story.innerHTML = `
+            <p>You reach a locked door at the end of the hallway.</p>
+            <p>Your hands are shaking as you try the key.</p>
+            <p>CLICK.</p>
+            <p>The door opens.</p>
+            <p class="subtitle">You found a way out!</p>
+            <button onclick="stationOutside()">ESCAPE THE STATION</button>
+        `;
+    } else {
+        story.innerHTML = `
+            <p>You rush towards the second exit.</p>
+            <p>The hallway seems endless.</p>
+            <p>You hear the zombie approaching behind you.</p>
+            <p>You finally reach the door and push it open.</p>
+            <p class="subtitle">YOU MADE IT OUT!</p>
+            <button onclick="stationOutside()">ESCAPE THE STATION</button>
+        `;
+    }
+
+    renderStats();
+}
+
+function stationOutside() {
+    saveProgress("chapter2");
+
+    document.querySelector(".game-screen")?.remove();
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <main class="game-screen">
+            <h1>NOT SAFE YET</h1>
+            <div class="story" id="story">
+                <p>You burst through the exit.</p>
+                <p>Cold air hits your face.</p>
+                <p>For a moment, you think you've made it.</p>
+                <p>Then you look up.</p>
+                <p class="subtitle">Several figures are standing around the station.</p>
+                <p>They slowly turn towards you.</p>
+                <p>You are surrounded.</p>
+                <p class="subtitle">You need to think fast.</p>
+                <button onclick="outsideFirstChoice()">WHAT DO YOU DO?</button>
+            </div>
+        </main>
+    `);
+
+    renderStats();
+}
+function outsideFirstChoice() {
+    const story = document.getElementById("story");
+
+    story.innerHTML = `
+        <p>You look around desperately.</p>
+        <p>Your survival bag is still with you.</p>
+        <p>You remember finding a few useful objects inside the station.</p>
+        <p class="subtitle">What will you do?</p>
+
+        <button onclick="outsideEscape('distraction')">
+            USE A DISTRACTION
+        </button>
+
+        <button onclick="outsideEscape('sneak')">
+            TRY TO SNEAK PAST THEM
+        </button>
+
+        <button onclick="outsideEscape('run')">
+            RUN THROUGH THE CROWD
+        </button>
+    `;
+
+    renderStats();
+}
+
+function outsideEscape(choice) {
+    const story = document.getElementById("story");
+
+    if (choice === "distraction") {
+        changeStats("stress", 10);
+
+        story.innerHTML = `
+            <p>You activate a distraction device from your survival bag.</p>
+            <p>A loud noise echoes across the parking lot.</p>
+            <p>Several zombies turn towards the sound.</p>
+            <p class="subtitle">The path is finally clear!</p>
+            <button onclick="escapeSuccess()">RUN NOW!</button>
+        `;
+
+    } else if (choice === "sneak") {
+        changeStats("stress", 15);
+
+        story.innerHTML = `
+            <p>You move slowly, trying not to attract attention.</p>
+            <p>One of the figures suddenly turns towards you.</p>
+            <p>You freeze.</p>
+            <p class="subtitle">It hasn't noticed you yet...</p>
+            <button onclick="escapeSuccess()">KEEP MOVING</button>
+            <button onclick="escapeFailure()">PANIC AND RUN</button>
+        `;
+
+    } else {
+        changeStats("fatigue", 15);
+
+        story.innerHTML = `
+            <p>You take a deep breath and start running.</p>
+            <p>The figures turn towards you.</p>
+            <p>Your path becomes increasingly difficult.</p>
+            <p class="subtitle">You need one last burst of energy.</p>
+            <button onclick="escapeSuccess()">PUSH FORWARD</button>
+            <button onclick="escapeFailure()">GIVE UP</button>
+        `;
+    }
+
+    renderStats();
+}
+function escapeSuccess() {
+    saveProgress("chapter2");
+
+    changeStats("stress", -10);
+    changeStats("fatigue", 5);
+
+    document.getElementById("story").innerHTML = `
+        <p>You make it past the figures.</p>
+        <p>You keep running until the station disappears behind you.</p>
+        <p>Finally, you stop to catch your breath.</p>
+        <p class="subtitle">YOU SURVIVED.</p>
+        <p>But something feels wrong.</p>
+        <p>You look down at your survival bag.</p>
+        <p>There's a note inside that you don't remember putting there.</p>
+        <p class="subtitle">"YOU'VE BEEN HERE BEFORE."</p>
+        <button onclick="chapter2Ending()">READ THE NOTE</button>
+    `;
+
+    renderStats();
+}
+
+function escapeFailure() {
+    saveProgress("chapter2");
+
+    changeStats("health", -20);
+    changeStats("stress", 20);
+
+    document.getElementById("story").innerHTML = `
+        <p>You stumble and lose your balance.</p>
+        <p>The figures close in around you.</p>
+        <p>Your vision begins to blur.</p>
+        <p class="subtitle">YOU DIDN'T MAKE IT.</p>
+        <p>Everything goes dark.</p>
+        <button onclick="badEnding()">CONTINUE</button>
+    `;
+
+    renderStats();
+}
+function chapter2Ending() {
+    saveProgress("chapter1");
+
+    document.getElementById("story").innerHTML = `
+        <p>You unfold the note.</p>
+        <p>On the back, there's a date.</p>
+        <p>It's today's date.</p>
+        <p>But the handwriting looks exactly like yours.</p>
+        <p class="subtitle">"YOU CANNOT ESCAPE THE LOOP."</p>
+        <p>A familiar notification suddenly appears on your phone.</p>
+        <p>It's the same message you received at the beginning.</p>
+        <p class="subtitle">Something is starting again.</p>
+        <button onclick="showChapter1()">CONTINUE</button>
+    `;
+
+    renderStats();
+}
+
+function badEnding() {
+    saveProgress("chapter1");
+
+    document.getElementById("story").innerHTML = `
+        <p>Your vision fades.</p>
+        <p>Everything becomes silent.</p>
+        <p>Then...</p>
+        <p class="subtitle">BRRR... BRRR... BRRR...</p>
+        <p>Your phone is ringing.</p>
+        <p>You recognise this moment.</p>
+        <p class="subtitle">You've been here before.</p>
+        <button onclick="showChapter1()">TRY AGAIN</button>
+    `;
+
+    renderStats();
+}
+
+function stationEnd() {
+    saveProgress("chapter2");
+
+    document.getElementById("story").innerHTML = `
+        <p class="subtitle">THE LAST REST</p>
+
+        <p>The station is silent.</p>
+
+        <p>For the first time in what feels like forever, you have food, shelter and a moment to breathe.</p>
+
+        <p>But something feels wrong.</p>
+
+        <p>You've been here for three years. You cannot stay forever.</p>
+
+        <p>What do you want to do?</p>
+
+        <button onclick="eatNow()">EAT SOMETHING</button>
+        <button onclick="prepareToLeave()">PREPARE TO LEAVE</button>
+    `;
+}
+function prepareToLeave() {
+    saveProgress("chapter2");
+
+    document.getElementById("story").innerHTML = `
+        <p class="subtitle">TIME TO MOVE ON</p>
+
+        <p>You look around the station one last time.</p>
+
+        <p>Three years of hiding. Three years of waiting.</p>
+
+        <p>You can't remember what the outside world used to look like.</p>
+
+        <p>You take a deep breath and check your survival bag.</p>
+
+        <p>Before leaving, you should get some rest.</p>
+
+        <button onclick="sleepAtStation()">GET SOME SLEEP</button>
+        <button onclick="wakeUpChapter2()">LEAVE NOW</button>
+    `;
+}
+
+        function stayInRoom() {
+            showChapter1();
+        }
+
+        function stayInside() {
+            showChapter1();
+        }
+
+      function continueGame() {
+    const progress = localStorage.getItem("spheresProgress");
+
+    if (!progress || progress === "intro") {
+        startGame(false);
+        return;
+    }
+
+    document.querySelector(".menu")?.remove();
+
+    document.body.innerHTML += `
+        <div class="game-screen">
+            <div class="story" id="story"></div>
+        </div>
+    `;
+
+    if (progress === "chapter1") {
+        showChapter1();
+    } else if (progress === "chapter2") {
+        stationEnd();
+    } else {
+        startGame(false);
+    }
+
+    renderStats();
+}
+
+        function showCredits() {
+            document.body.innerHTML = `
+                <main class="game-screen">
+                    <h1>CREDITS</h1>
+                    <p>NO WAY HOME</p>
+                    <p>An interactive story by Alexia.</p>
+                    <p>Thank you for playing.</p>
+                    <button onclick="location.reload()">BACK TO MENU</button>
+                </main>
+            `;
+        }
+
+document.addEventListener("pointerover", function(event) {
+    const button = event.target.closest("button");
+
+    if (button && !button.matches(":hover")) {
+        playUISound("hover");
+    }
+});
+
+document.addEventListener("click", function(event) {
+    const button = event.target.closest("button");
+
+    if (button && button.id !== "sound-toggle") {
+        playUISound("click");
+    }
+});
+
+    </script>
+
+    <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+  const container = document.getElementById("game-3d");
+  window.show3D = function() {
+    container.style.display = "block";
+};
+window.hide3D = function() {
+    container.style.display = "none";
+};
+  console.log("Affichage :", getComputedStyle(container).display);
+console.log("Taille :", container.getBoundingClientRect());
+console.log("Enfants :", container.children.length);
+  const bodyObserver = new MutationObserver(() => {
+    if (!document.body.contains(container)) {
+        document.body.prepend(container);
+    }
+});
+
+bodyObserver.observe(document.body, { childList: true });
+
+const scene = new THREE.Scene();
+const loader = new GLTFLoader();
+
+let character = null;
+
+loader.load(
+    "./man-with-afro.glb",
+    function (gltf) {
+        character = gltf.scene;
+        character.scale.set(1, 1, 1);
+        character.position.set(0, 0, 0);
+        scene.add(character);
+
+        console.log("D est chargé !");
+    },
+    undefined,
+    function (error) {
+        console.error("Erreur de chargement du personnage :", error);
+    }
+);
+scene.background = new THREE.Color(0x101018);
+
+const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+
+camera.position.set(0, 3, 7);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.domElement.style.display = "block";
+renderer.domElement.style.width = "100%";
+renderer.domElement.style.height = "100%";
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+container.appendChild(renderer.domElement);
+// TEST TEMPORAIRE : AFFICHER LA SCÈNE AVEC F9
+
+window.addEventListener("keydown", (event) => {
+    if (event.key === "F9") {
+        container.style.display = "block";
+    }
+});
+
+// SOL
+const floorGeometry = new THREE.PlaneGeometry(12, 12);
+const floorMaterial = new THREE.MeshStandardMaterial({
+    color: 0x303038,
+    roughness: 0.9
+});
+
+const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = 0;
+
+scene.add(floor);
+
+// LUMIÈRE
+const ambientLight = new THREE.AmbientLight(0xffffff, 1);
+scene.add(ambientLight);
+// MURS
+const wallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x45454f,
+    roughness: 1
+});
+
+// Mur du fond
+const backWall = new THREE.Mesh(
+    new THREE.BoxGeometry(12, 4, 0.3),
+    wallMaterial
+);
+backWall.position.set(0, 2, -6);
+scene.add(backWall);
+
+// Mur gauche
+const leftWall = new THREE.Mesh(
+    new THREE.BoxGeometry(0.3, 4, 12),
+    wallMaterial
+);
+leftWall.position.set(-6, 2, 0);
+scene.add(leftWall);
+
+// Mur droit
+const rightWall = new THREE.Mesh(
+    new THREE.BoxGeometry(0.3, 4, 12),
+    wallMaterial
+);
+rightWall.position.set(6, 2, 0);
+scene.add(rightWall);
+// PERSONNAGE D (MODÈLE PROVISOIRE)
+
+const player = new THREE.Group();
+
+// Torse
+const bodyGeometry = new THREE.BoxGeometry(0.7, 1, 0.4);
+const bodyMaterial = new THREE.MeshStandardMaterial({
+    color: 0x20202a
+});
+
+const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+body.position.y = 1.2;
+player.add(body);
+
+// Tête
+const headGeometry = new THREE.SphereGeometry(0.3, 32, 32);
+const headMaterial = new THREE.MeshStandardMaterial({
+    color: 0xc28b65
+});
+
+const head = new THREE.Mesh(headGeometry, headMaterial);
+head.position.y = 2;
+player.add(head);
+
+// Position de départ
+player.position.set(0, 0, 2);
+
+scene.add(player);
+// CAMÉRA À LA TROISIÈME PERSONNE
+
+camera.position.set(0, 3, 6);
+camera.lookAt(player.position.x, 1, player.position.z);
+// DÉPLACEMENT DU PERSONNAGE
+
+const keys = {};
+
+window.addEventListener("keydown", (event) => {
+    keys[event.key.toLowerCase()] = true;
+});
+
+window.addEventListener("keyup", (event) => {
+    keys[event.key.toLowerCase()] = false;
+});
+
+function movePlayer() {
+    const speed = 0.08;
+
+    if (keys["z"] || keys["arrowup"]) {
+        player.position.z -= speed;
+    }
+
+    if (keys["s"] || keys["arrowdown"]) {
+        player.position.z += speed;
+    }
+
+    if (keys["q"] || keys["arrowleft"]) {
+        player.position.x -= speed;
+    }
+
+    if (keys["d"] || keys["arrowright"]) {
+        player.position.x += speed;
+    }
+}
+// AFFICHAGE DE LA SCÈNE
+function animate() {
+    requestAnimationFrame(animate);
+    movePlayer();
+
+    // La caméra suit le personnage
+    camera.position.x = player.position.x;
+    camera.position.z = player.position.z + 6;
+
+    camera.lookAt(
+        player.position.x,
+        1,
+        player.position.z
+    );
+
+    renderer.render(scene, camera);
+}
+
+animate();
+console.log("Scène 3D prête !");
+console.log("Conteneur :", container);
+console.log("Canvas :", renderer.domElement);
+console.log("Dimensions :", window.innerWidth, window.innerHeight);
+
+// Adapter la scène à la taille de la fenêtre
+window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
